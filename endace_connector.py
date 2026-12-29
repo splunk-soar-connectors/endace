@@ -80,16 +80,24 @@ class EndaceConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, VALID_INT_MSG.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, VALID_INT_MSG.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, VALID_INT_MSG.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_NEG_INT_MSG.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_NEG_NON_ZERO_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -110,7 +118,10 @@ class EndaceConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -169,14 +180,21 @@ class EndaceConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err_msg}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err_msg}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -249,7 +267,9 @@ class EndaceConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         """Generic requests wrapper for making calls to a REST API.
 
         Args:
@@ -271,15 +291,26 @@ class EndaceConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
 
         try:
-            r = request_func(url, auth=(self.username, self.password), json=data, headers=headers, verify=self.verify_cert, params=params)
+            r = request_func(
+                url,
+                auth=(self.username, self.password),
+                json=data,
+                headers=headers,
+                verify=self.verify_cert,
+                params=params,
+            )
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.InvalidURL:
             error_message = f"Error connecting to server. Invalid URL {url}"
@@ -289,7 +320,12 @@ class EndaceConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {err_msg}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {err_msg}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -321,7 +357,9 @@ class EndaceConnector(BaseConnector):
         self.save_progress("Test Connectivity Passed")
         return action_result.set_status(phantom.APP_SUCCESS)
 
-    def _move_file_to_vault(self, container_id, file_size, type_str, local_file_path, action_result):
+    def _move_file_to_vault(
+        self, container_id, file_size, type_str, local_file_path, action_result
+    ):
         """Moves a downloaded file to vault.
 
         Args:
@@ -354,12 +392,18 @@ class EndaceConnector(BaseConnector):
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Unable to get Vault item details from Phantom. Details: {err_msg}"), None
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Unable to get Vault item details from Phantom. Details: {err_msg}",
+                ),
+                None,
             )
 
         # Updating report data with vault details
         if success:
-            success, message, _info = Vault.vault_info(vault_id, file_name, container_id, trace=True)
+            success, message, _info = Vault.vault_info(
+                vault_id, file_name, container_id, trace=True
+            )
             vault_details[phantom.APP_JSON_VAULT_ID] = vault_id
             vault_details["filename"] = file_name
             if success:
@@ -402,7 +446,9 @@ class EndaceConnector(BaseConnector):
         self.send_progress("Checking status of download")
         # Run get_status to check if the download fully completed or if it had been canceled
         endpoint = "datamines/{}".format(param["pcap_id"])
-        status_ret_val, status_response = self._make_rest_call(endpoint, action_result, method="get")
+        status_ret_val, status_response = self._make_rest_call(
+            endpoint, action_result, method="get"
+        )
 
         all_response = {"status": status_response}
 
@@ -428,7 +474,9 @@ class EndaceConnector(BaseConnector):
             self.debug_print("Error creating file")
             shutil.rmtree(temp_dir)
             err_msg = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error creating file. Error Details: {err_msg}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error creating file. Error Details: {err_msg}"
+            )
 
         container_id = self.get_container_id()
 
@@ -437,13 +485,18 @@ class EndaceConnector(BaseConnector):
             vault_list = Vault.vault_info(container_id=container_id)
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to get Vault item details from Phantom. Details: {err_msg}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Unable to get Vault item details from Phantom. Details: {err_msg}",
+            )
 
         vault_details = {}
         try:
             # Iterate through each vault item in the container and compare name and size of file
             for vault in vault_list[2]:
-                if vault.get("name") == filename and vault.get("size") == os.path.getsize(file_path):
+                if vault.get("name") == filename and vault.get("size") == os.path.getsize(
+                    file_path
+                ):
                     self.send_progress("PCAP already available in Vault")
                     vault_details = {
                         phantom.APP_JSON_SIZE: vault.get("size"),
@@ -455,7 +508,9 @@ class EndaceConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, f"Error details: {err_msg}")
 
         if not vault_details:
-            vault_ret_val, vault_details = self._move_file_to_vault(container_id, os.path.getsize(file_path), "pcap", file_path, action_result)
+            vault_ret_val, vault_details = self._move_file_to_vault(
+                container_id, os.path.getsize(file_path), "pcap", file_path, action_result
+            )
             # Check if something went wrong while moving file to vault
             if phantom.is_fail(vault_ret_val):
                 return action_result.set_status(phantom.APP_ERROR, "Could not move file to vault")
@@ -501,7 +556,9 @@ class EndaceConnector(BaseConnector):
         action_result.add_data(response)
 
         resp = response.get("messages", [{}])[0]
-        action_result.update_summary({"name": resp.get("name", None), "type": resp.get("type", None)})
+        action_result.update_summary(
+            {"name": resp.get("name", None), "type": resp.get("type", None)}
+        )
 
         message = resp.get("description", None)
 
@@ -540,7 +597,9 @@ class EndaceConnector(BaseConnector):
         message = state
         summary["state"] = state
         if state == "RUNNING":
-            summary["progress_percentage"] = response.get("datamine", {}).get("status", {}).get("progressPercentage", None)
+            summary["progress_percentage"] = (
+                response.get("datamine", {}).get("status", {}).get("progressPercentage", None)
+            )
             message += "; {:.0f}% complete".format(summary["progress"] * 100)
 
         return action_result.set_status(phantom.APP_SUCCESS, message)
@@ -562,14 +621,20 @@ class EndaceConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Add required fields.
-        parameters = {"host1": param["host1"], "host2": param["host2"], "protocol": param["protocol"]}
+        parameters = {
+            "host1": param["host1"],
+            "host2": param["host2"],
+            "protocol": param["protocol"],
+        }
 
         # Validate time fields
         if "time" in param:
             parameters["time3339"] = param.get("time")
             # Integer validation for 'span_before' action parameter
             span_before = param.get("span_before", 30)
-            ret_val, span_before = self._validate_integer(action_result, span_before, SPAN_BEFORE_KEY)
+            ret_val, span_before = self._validate_integer(
+                action_result, span_before, SPAN_BEFORE_KEY
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             parameters["spanBefore"] = span_before
@@ -603,7 +668,9 @@ class EndaceConnector(BaseConnector):
             parameters["port2"] = port2
 
         # make rest call
-        flow_ret_val, flow_resp = self._make_rest_call("flowsearch", action_result, params=parameters, method="get")
+        flow_ret_val, flow_resp = self._make_rest_call(
+            "flowsearch", action_result, params=parameters, method="get"
+        )
 
         if phantom.is_fail(flow_ret_val):
             # the call to Endace failed, action result should contain all the error details.
@@ -639,7 +706,9 @@ class EndaceConnector(BaseConnector):
                     return action_result.set_status(phantom.APP_ERROR, message)
 
         # make rest call
-        dm_ret_val, dm_resp = self._make_rest_call("datamines", action_result, params=dm_parameters, method="post")
+        dm_ret_val, dm_resp = self._make_rest_call(
+            "datamines", action_result, params=dm_parameters, method="post"
+        )
 
         if phantom.is_fail(dm_ret_val):
             # the call to Endace failed, action result should contain all the error details.
@@ -655,7 +724,9 @@ class EndaceConnector(BaseConnector):
         if dm_resp.get("messages"):
             summary["message_type"] = dm_resp["messages"][0].get("type", "")
 
-        message = dm_resp.get("messages", [{}])[0].get("description", "Missing message description.")
+        message = dm_resp.get("messages", [{}])[0].get(
+            "description", "Missing message description."
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS, message)
 
@@ -735,7 +806,9 @@ class EndaceConnector(BaseConnector):
         self.username = config["username"]
         self.password = config["password"]
         max_pcap_size = config["max_pcap_size"]
-        ret_val, self.max_pcap_size = self._validate_integer(self, max_pcap_size, MAX_PCAP_SIZE_KEY, allow_zero=True)
+        ret_val, self.max_pcap_size = self._validate_integer(
+            self, max_pcap_size, MAX_PCAP_SIZE_KEY, allow_zero=True
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
