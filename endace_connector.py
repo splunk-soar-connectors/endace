@@ -23,7 +23,7 @@ from phantom.action_result import ActionResult
 # import phantom.utils as utils
 from phantom.base_connector import BaseConnector
 
-from endace_consts import *
+import endace_consts as consts
 
 
 class RetVal(tuple):
@@ -51,8 +51,8 @@ class EndaceConnector(BaseConnector):
         :return: error message
         """
 
-        error_code = ERR_CODE_MSG
-        error_msg = ERR_MSG_UNAVAILABLE
+        error_code = consts.ERR_CODE_MSG
+        error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if e.args:
@@ -60,7 +60,7 @@ class EndaceConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
         except:
             pass
@@ -81,22 +81,22 @@ class EndaceConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INT_MSG.format(param=key)
+                        phantom.APP_ERROR, consts.VALID_INT_MSG.format(param=key)
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.VALID_INT_MSG.format(param=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEG_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.NON_NEG_INT_MSG.format(param=key)
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.NON_NEG_NON_ZERO_INT_MSG.format(param=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -633,14 +633,16 @@ class EndaceConnector(BaseConnector):
             # Integer validation for 'span_before' action parameter
             span_before = param.get("span_before", 30)
             ret_val, span_before = self._validate_integer(
-                action_result, span_before, SPAN_BEFORE_KEY
+                action_result, span_before, consts.SPAN_BEFORE_KEY
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             parameters["spanBefore"] = span_before
             # Integer validation for 'span_after' action parameter
             span_after = param.get("span_after", 30)
-            ret_val, span_after = self._validate_integer(action_result, span_after, SPAN_AFTER_KEY)
+            ret_val, span_after = self._validate_integer(
+                action_result, span_after, consts.SPAN_AFTER_KEY
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             parameters["spanAfter"] = span_after
@@ -654,7 +656,7 @@ class EndaceConnector(BaseConnector):
         if "port1" in param:
             # Integer validation for 'port1' action parameter
             port1 = param.get("port1")
-            ret_val, port1 = self._validate_integer(action_result, port1, PORT1_KEY)
+            ret_val, port1 = self._validate_integer(action_result, port1, consts.PORT1_KEY)
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             parameters["port1"] = port1
@@ -662,7 +664,7 @@ class EndaceConnector(BaseConnector):
         if "port2" in param:
             # Integer validation for 'port2' action parameter
             port2 = param.get("port2")
-            ret_val, port2 = self._validate_integer(action_result, port2, PORT2_KEY)
+            ret_val, port2 = self._validate_integer(action_result, port2, consts.PORT2_KEY)
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             parameters["port2"] = port2
@@ -807,7 +809,7 @@ class EndaceConnector(BaseConnector):
         self.password = config["password"]
         max_pcap_size = config["max_pcap_size"]
         ret_val, self.max_pcap_size = self._validate_integer(
-            self, max_pcap_size, MAX_PCAP_SIZE_KEY, allow_zero=True
+            self, max_pcap_size, consts.MAX_PCAP_SIZE_KEY, allow_zero=True
         )
         if phantom.is_fail(ret_val):
             return self.get_status()
