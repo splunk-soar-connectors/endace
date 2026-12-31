@@ -16,11 +16,11 @@
     ],
     "license": "Copyright (C) Endace Technology Limited, 2018-2026",
     "app_version": "3.0.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "utctime_updated": "2026-09-18T14:05:35.540543Z",
     "package_name": "phantom_endace",
     "main_module": "endace_connector.py",
-    "min_phantom_version": "4.9.39220",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "server": {
