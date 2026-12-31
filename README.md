@@ -1,7 +1,7 @@
 # Endace
 
 Publisher: Endace Technology Ltd <br>
-Connector Version: 3.0.0 <br>
+Connector Version: 3.0.1 <br>
 Product Vendor: Endace <br>
 Product Name: Endace <br>
 Minimum Product Version: 7.0.0
