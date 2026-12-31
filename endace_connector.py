@@ -686,7 +686,7 @@ class EndaceConnector(BaseConnector):
         summary = action_result.update_summary({"flow_byte_count": byte_count})
 
         # Check max pcap size before continuing.
-        if not int(self.max_pcap_size) == 0:  # if set to 0, ignore max_byte_count
+        if int(self.max_pcap_size) != 0:  # if set to 0, ignore max_byte_count
             if int(byte_count) > int(self.max_pcap_size):
                 message = f"Exceeded maximum pcap size. {byte_count} > {self.max_pcap_size}"
                 return action_result.set_status(phantom.APP_ERROR, message)
