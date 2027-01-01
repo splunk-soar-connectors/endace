@@ -1,5 +1,5 @@
 # --
-# File: endace_consts.py
+# This source file is endace_consts.py.
 #
 # Copyright (C) Endace Technology Limited, 2018-2026
 #

@@ -1,5 +1,5 @@
 # --
-# File: endace_connector.py
+# This source file is endace_connector.py.
 #
 # Copyright (C) Endace Technology Limited, 2018-2026
 #
@@ -19,8 +19,6 @@ import requests
 from bs4 import BeautifulSoup
 from phantom import vault as Vault
 from phantom.action_result import ActionResult
-
-# import phantom.utils as utils
 from phantom.base_connector import BaseConnector
 
 import endace_consts as consts

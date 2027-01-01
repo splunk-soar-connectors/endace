@@ -1,5 +1,5 @@
 # --
-# File: __init__.py
+# This source file is __init__.py.
 #
 # Copyright (C) Endace Technology Limited, 2018-2026
 #
